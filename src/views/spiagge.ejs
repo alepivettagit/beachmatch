@@ -1,0 +1,85 @@
+<%- include('partials/header') %>
+
+<section class="compare-header-band">
+  <div class="container">
+    <p class="breadcrumb"><a href="/">Home</a> / Cerca spiagge</p>
+    <h1>Cerca tra <%= totaleCatalogo %> spiagge famose</h1>
+    <p class="section-sub">Trova calette, litorali di sabbia o piscine naturali per nome, servizi, paese o fondale.</p>
+
+    <form action="/spiagge" method="GET" class="beach-search-bar" role="search">
+      <div class="compare-field">
+        <label for="beach-q">Nome spiaggia, meta o parola chiave</label>
+        <input id="beach-q" type="search" name="q" value="<%= q %>" placeholder="Es. Sarakiniko, Ses Illetes, Cala Coticcio, snorkeling...">
+      </div>
+
+      <div class="compare-field">
+        <label for="beach-paese">Paese</label>
+        <select id="beach-paese" name="paese">
+          <option value="">Tutti i paesi</option>
+          <% paesi.forEach((p) => { %>
+            <option value="<%= p %>" <%= p === paese ? 'selected' : '' %>><%= p %></option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="compare-field">
+        <label for="beach-fondale">Fondale</label>
+        <select id="beach-fondale" name="fondale">
+          <option value="">Qualsiasi fondale</option>
+          <option value="sabbia" <%= fondale === 'sabbia' ? 'selected' : '' %>>Sabbia</option>
+          <option value="ciottoli" <%= fondale === 'ciottoli' ? 'selected' : '' %>>Ciottoli</option>
+          <option value="roccia" <%= fondale === 'roccia' ? 'selected' : '' %>>Roccia / Scogli</option>
+        </select>
+      </div>
+
+      <button type="submit" class="btn btn-primary">Cerca spiagge</button>
+      <% if (q || paese || fondale) { %>
+        <a href="/spiagge" class="btn btn-ghost">Reset</a>
+      <% } %>
+    </form>
+  </div>
+</section>
+
+<section class="container page-section">
+  <div class="section-head">
+    <h2>
+      <% if (q || paese || fondale) { %>
+        <%= spiagge.length %> <%= spiagge.length === 1 ? 'spiaggia trovata' : 'spiagge trovate' %>
+      <% } else { %>
+        Tutte le <%= spiagge.length %> spiagge nel catalogo
+      <% } %>
+    </h2>
+    <a href="/confronta?a=zante&b=nerja&da=VCE" class="btn btn-secondary btn-sm">Vai al comparatore</a>
+  </div>
+
+  <% if (spiagge.length === 0) { %>
+    <div class="empty-state">
+      <p>Nessuna spiaggia trovata con i filtri selezionati.</p>
+      <a href="/spiagge" class="btn btn-secondary">Mostra tutte le spiagge</a>
+    </div>
+  <% } else { %>
+    <div class="beach-results-grid">
+      <% spiagge.forEach((s) => { %>
+        <article class="beach-result-card" style="border-top: 4px solid <%= s.destinazione_colore %>">
+          <div>
+            <div class="dest-meta-row">
+              <span class="dest-country"><%= s.destinazione_paese %> · <%= s.destinazione_regione %></span>
+              <a href="/destinazioni/<%= s.destinazione_slug %>" class="dest-badge-link"><%= s.destinazione_nome %></a>
+            </div>
+            <h3><%= s.nome %></h3>
+            <p class="beach-meta"><strong>Fondale:</strong> <%= s.tipo_fondale %></p>
+            <p class="beach-meta"><strong>Servizi:</strong> <%= s.servizi %></p>
+            <p class="dest-desc"><%= s.descrizione %></p>
+          </div>
+          <div class="dest-actions mt-sm">
+            <a href="/destinazioni/<%= s.destinazione_slug %>" class="btn btn-secondary btn-sm">Scheda meta</a>
+            <a href="/confronta?a=<%= s.destinazione_slug %>&b=<%= s.destinazione_slug === 'nerja' ? 'zante' : 'nerja' %>&da=VCE" class="btn btn-ghost btn-sm">Confronta</a>
+          </div>
+        </article>
+      <% }) %>
+    </div>
+  <% } %>
+</section>
+
+<%- include('partials/newsletter-box') %>
+<%- include('partials/footer') %>

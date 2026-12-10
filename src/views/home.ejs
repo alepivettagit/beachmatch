@@ -1,0 +1,119 @@
+<%- include('partials/header') %>
+
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <h1>Scegli la tua prossima meta di mare in pochi minuti.</h1>
+      <p class="hero-lead">
+        Confronta due destinazioni fianco a fianco su qualità del mare, spiagge, affollamento, servizi, comodità e tempi di viaggio reali dal tuo aeroporto di partenza.
+      </p>
+      <div class="hero-quick-links">
+        <span>Confronti popolari:</span>
+        <a href="/confronta?a=zante&b=nerja&da=VCE">Zante vs Nerja</a>
+        <a href="/confronta?a=minorca&b=villasimius&da=MXP">Minorca vs Villasimius</a>
+        <a href="/confronta?a=cefalonia&b=creta-chania&da=BLQ">Cefalonia vs Chania</a>
+      </div>
+    </div>
+
+    <form action="/confronta" method="GET" class="comparator-card" aria-label="Avvia un confronto tra due destinazioni">
+      <h2>Avvia un confronto</h2>
+      <div class="form-group">
+        <label for="home-a">Prima destinazione</label>
+        <select id="home-a" name="a" required>
+          <% tutteDestinazioni.forEach((d) => { %>
+            <option value="<%= d.slug %>" <%= d.slug === 'zante' ? 'selected' : '' %>><%= d.nome %> (<%= d.paese %>)</option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="home-b">Seconda destinazione</label>
+        <select id="home-b" name="b" required>
+          <% tutteDestinazioni.forEach((d) => { %>
+            <option value="<%= d.slug %>" <%= d.slug === 'nerja' ? 'selected' : '' %>><%= d.nome %> (<%= d.paese %>)</option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="home-da">Aeroporto di partenza</label>
+        <select id="home-da" name="da" required>
+          <% aeroporti.forEach((ap) => { %>
+            <option value="<%= ap.codice %>" <%= ap.codice === 'VCE' ? 'selected' : '' %>><%= ap.nome %></option>
+          <% }) %>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Confronta destinazioni</button>
+    </form>
+  </div>
+</section>
+
+<section class="container page-section">
+  <div class="section-head">
+    <div>
+      <h2><%= tutteDestinazioni.length %> destinazioni e <%= totaleSpiagge %> spiagge verificate</h2>
+      <p class="section-sub">Cerca per località o nome della spiaggia, oppure <a href="/spiagge">esplora tutte le <%= totaleSpiagge %> spiagge</a>.</p>
+    </div>
+    <form action="/" method="GET" class="search-form" role="search">
+      <label class="sr-only" for="search-dest">Cerca destinazione, spiaggia o paese</label>
+      <input id="search-dest" type="search" name="q" value="<%= query %>" placeholder="Cerca meta, spiaggia o paese...">
+      <button type="submit" class="btn btn-secondary">Cerca</button>
+      <% if (query) { %>
+        <a href="/" class="btn btn-ghost">Reset</a>
+      <% } %>
+    </form>
+  </div>
+
+  <% if (query && spiaggeCorrispondenti && spiaggeCorrispondenti.length > 0) { %>
+    <div class="panel mb-lg">
+      <div class="panel-head-action">
+        <h3>Spiagge trovate per «<%= query %>» (<%= spiaggeCorrispondenti.length %>)</h3>
+        <a href="/spiagge?q=<%= encodeURIComponent(query) %>" class="btn btn-ghost btn-sm">Apri nella ricerca spiagge</a>
+      </div>
+      <div class="beaches-grid">
+        <% spiaggeCorrispondenti.slice(0, 6).forEach((s) => { %>
+          <article class="beach-card">
+            <span class="dest-country"><%= s.destinazione_nome %> (<%= s.destinazione_paese %>)</span>
+            <h3><%= s.nome %></h3>
+            <p class="beach-meta"><%= s.tipo_fondale %></p>
+            <a href="/destinazioni/<%= s.destinazione_slug %>" class="btn btn-ghost btn-sm">Vedi scheda</a>
+          </article>
+        <% }) %>
+      </div>
+    </div>
+  <% } %>
+
+  <% if (destinazioni.length === 0) { %>
+    <div class="empty-state">
+      <p>Nessuna destinazione trovata per «<%= query %>».</p>
+      <a href="/" class="btn btn-secondary">Mostra tutte le 10 destinazioni</a>
+    </div>
+  <% } else { %>
+    <div class="dest-grid">
+      <% destinazioni.forEach((d) => { %>
+        <article class="dest-card">
+          <div class="dest-card-top" style="border-top: 4px solid <%= d.accent_color %>">
+            <div class="dest-meta-row">
+              <span class="dest-country"><%= d.paese %> · <%= d.regione %></span>
+              <span class="score-pill" title="Punteggio medio ponderato"><%= Number(d.punteggio_medio).toFixed(1) %></span>
+            </div>
+            <h3><a href="/destinazioni/<%= d.slug %>"><%= d.nome %></a></h3>
+            <p class="dest-desc"><%= d.descrizione %></p>
+          </div>
+          <div class="dest-card-bottom">
+            <div class="dest-stats">
+              <span><%= d.num_spiagge %> spiagge</span>
+              <span>~€<%= d.budget_medio_giorno %>/giorno</span>
+              <span><%= d.tag_ideale %></span>
+            </div>
+            <div class="dest-actions">
+              <a href="/destinazioni/<%= d.slug %>" class="btn btn-secondary btn-sm">Scheda</a>
+              <a href="/confronta?a=<%= d.slug %>&b=<%= d.slug === 'nerja' ? 'zante' : 'nerja' %>&da=VCE" class="btn btn-ghost btn-sm">Confronta</a>
+            </div>
+          </div>
+        </article>
+      <% }) %>
+    </div>
+  <% } %>
+</section>
+
+<%- include('partials/newsletter-box') %>
+<%- include('partials/footer') %>

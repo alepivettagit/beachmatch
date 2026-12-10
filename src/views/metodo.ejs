@@ -1,0 +1,37 @@
+<%- include('partials/header') %>
+
+<section class="container page-section narrow-container">
+  <p class="breadcrumb"><a href="/">Home</a> / Metodo di punteggio</p>
+  <h1>Come calcoliamo i punteggi e il verdetto</h1>
+  <p class="hero-lead">
+    BeachMatch nasce per offrire confronti strutturati, trasparenti e confrontabili tra destinazioni diverse. Ogni scheda viene valutata su sei criteri con pesi dichiarati.
+  </p>
+
+  <div class="panel">
+    <h2>I 6 criteri e i pesi nel verdetto</h2>
+    <ul class="score-list">
+      <% criteri.forEach((c) => { %>
+        <li>
+          <div class="score-list-head">
+            <strong><%= c.nome %></strong>
+            <span class="score-pill"><%= Math.round(c.peso * 100) %>%</span>
+          </div>
+          <p class="crit-desc"><%= c.descrizione %></p>
+        </li>
+      <% }) %>
+    </ul>
+  </div>
+
+  <div class="panel mt-lg">
+    <h2>Fonti e revisione periodica</h2>
+    <p>
+      I punteggi su scala 1–10 combinano analisi delle spiagge principali (fondale, esposizione ai venti, accesso), qualità delle acque da portali ambientali ufficiali, densità ricettiva in alta stagione e operativi aerei dagli aeroporti italiani.
+    </p>
+    <p>
+      Ogni punteggio riporta la propria fonte e la data di ultima revisione. Eventuali schede o partner sponsorizzati vengono sempre segnalati in modo esplicito e non alterano i punteggi editoriali.
+    </p>
+  </div>
+</section>
+
+<%- include('partials/newsletter-box') %>
+<%- include('partials/footer') %>

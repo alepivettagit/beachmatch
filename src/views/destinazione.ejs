@@ -1,0 +1,112 @@
+<%- include('partials/header') %>
+
+<section class="dest-hero" style="border-bottom: 4px solid <%= destinazione.accent_color %>">
+  <div class="container dest-hero-grid">
+    <div>
+      <p class="breadcrumb"><a href="/">Destinazioni</a> / <%= destinazione.paese %> / <%= destinazione.regione %></p>
+      <h1><%= destinazione.nome %></h1>
+      <p class="hero-lead"><%= destinazione.descrizione %></p>
+      <div class="dest-facts">
+        <span><strong>Aeroporto locale:</strong> <%= destinazione.aeroporto_locale %></span>
+        <span><strong>Stagione migliore:</strong> <%= destinazione.stagione_migliore %></span>
+        <span><strong>Budget stimato:</strong> ~€<%= destinazione.budget_medio_giorno %>/giorno</span>
+        <span><strong>Ideale per:</strong> <%= destinazione.tag_ideale %></span>
+      </div>
+    </div>
+
+    <div class="dest-score-card">
+      <span class="verdict-label">Punteggio medio ponderato</span>
+      <div class="big-score"><%= Number(destinazione.punteggio_medio).toFixed(2) %><span>/10</span></div>
+      <div class="affiliate-stack">
+        <a href="/click/<%= destinazione.slug %>/voli?contesto=scheda" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-block">Cerca voli</a>
+        <a href="/click/<%= destinazione.slug %>/alloggi?contesto=scheda" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-block">Vedi alloggi</a>
+        <a href="/click/<%= destinazione.slug %>/escursioni?contesto=scheda" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-block">Escursioni e barche</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container page-section">
+  <div class="two-col-grid">
+    <div class="panel">
+      <h2>Punteggi sui 6 criteri</h2>
+      <ul class="score-list">
+        <% punteggi.forEach((p) => { %>
+          <li>
+            <div class="score-list-head">
+              <div>
+                <strong><%= p.criterio_nome %></strong>
+                <span class="weight-tag"><%= Math.round(p.peso * 100) %>%</span>
+              </div>
+              <strong class="num-val"><%= p.valore.toFixed(1) %>/10</strong>
+            </div>
+            <div class="score-track"><i style="width: <%= p.valore * 10 %>%; background: <%= destinazione.accent_color %>"></i></div>
+            <p class="crit-desc"><%= p.criterio_descrizione %></p>
+          </li>
+        <% }) %>
+      </ul>
+      <p class="source-note">
+        Fonte: <%= punteggi[0]?.fonte %> · Revisione: <%= punteggi[0]?.data_revisione %>
+      </p>
+    </div>
+
+    <div class="panel">
+      <h2>Raggiungibilità dall’Italia</h2>
+      <p class="panel-sub">Tempi indicativi da aeroporto di partenza a destinazione.</p>
+      <ul class="airport-list">
+        <% collegamenti.forEach((c) => { %>
+          <li>
+            <div>
+              <strong><%= c.nome_aeroporto %></strong>
+              <p class="crit-desc"><%= c.note %></p>
+            </div>
+            <div class="airport-right">
+              <span class="badge <%= c.volo_diretto ? 'badge-ok' : 'badge-warn' %>">
+                <%= c.volo_diretto ? 'Diretto' : 'Scalo / Auto' %>
+              </span>
+              <span class="travel-min">~<%= Math.floor(c.tempo_totale_min / 60) %>h <%= c.tempo_totale_min % 60 %>m</span>
+            </div>
+          </li>
+        <% }) %>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="container page-section">
+  <div class="panel">
+    <h2>Le <%= spiagge.length %> spiagge principali di <%= destinazione.nome %></h2>
+    <div class="beaches-grid">
+      <% spiagge.forEach((s) => { %>
+        <article class="beach-card">
+          <h3><%= s.nome %></h3>
+          <p class="beach-meta"><strong>Fondale:</strong> <%= s.tipo_fondale %></p>
+          <p class="beach-meta"><strong>Servizi:</strong> <%= s.servizi %></p>
+          <p><%= s.descrizione %></p>
+        </article>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<section class="container page-section">
+  <div class="panel quick-compare-strip">
+    <div>
+      <h3>Confronta <%= destinazione.nome %> con un’altra meta</h3>
+      <p class="panel-sub">Scegli una seconda destinazione per vedere verdetto, grafici e collegamenti.</p>
+    </div>
+    <form action="/confronta" method="GET" class="inline-compare-form">
+      <input type="hidden" name="a" value="<%= destinazione.slug %>">
+      <select name="b" aria-label="Scegli destinazione da confrontare">
+        <% altreDestinazioni.forEach((d) => { %>
+          <option value="<%= d.slug %>"><%= d.nome %> (<%= d.paese %>)</option>
+        <% }) %>
+      </select>
+      <input type="hidden" name="da" value="VCE">
+      <button type="submit" class="btn btn-primary">Confronta ora</button>
+    </form>
+  </div>
+</section>
+
+<%- include('partials/newsletter-box') %>
+<%- include('partials/footer') %>

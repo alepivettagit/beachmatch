@@ -1,0 +1,12 @@
+{
+  "hosting": {
+    "public": "dist-hosting",
+    "cleanUrls": true,
+    "trailingSlash": false,
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ]
+  }
+}

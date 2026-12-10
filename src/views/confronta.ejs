@@ -1,0 +1,237 @@
+<%- include('partials/header') %>
+
+<section class="compare-header-band">
+  <div class="container">
+    <p class="breadcrumb"><a href="/">Home</a> / Comparatore</p>
+    <h1><%= destA.nome %> vs <%= destB.nome %></h1>
+
+    <form action="/confronta" method="GET" class="compare-bar" data-compare-form>
+      <div class="compare-field">
+        <label for="select-a">Destinazione A</label>
+        <select id="select-a" name="a">
+          <% tutteDestinazioni.forEach((d) => { %>
+            <option value="<%= d.slug %>" <%= d.slug === destA.slug ? 'selected' : '' %>><%= d.nome %> (<%= d.paese %>)</option>
+          <% }) %>
+        </select>
+      </div>
+
+      <button type="button" class="btn-swap" data-swap-destinations title="Scambia destinazioni" aria-label="Scambia destinazioni">⇄</button>
+
+      <div class="compare-field">
+        <label for="select-b">Destinazione B</label>
+        <select id="select-b" name="b">
+          <% tutteDestinazioni.forEach((d) => { %>
+            <option value="<%= d.slug %>" <%= d.slug === destB.slug ? 'selected' : '' %>><%= d.nome %> (<%= d.paese %>)</option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="compare-field">
+        <label for="select-da">Partenza da</label>
+        <select id="select-da" name="da">
+          <% aeroporti.forEach((ap) => { %>
+            <option value="<%= ap.codice %>" <%= ap.codice === da ? 'selected' : '' %>><%= ap.nome %></option>
+          <% }) %>
+        </select>
+      </div>
+
+      <button type="submit" class="btn btn-primary">Aggiorna confronto</button>
+    </form>
+  </div>
+</section>
+
+<section class="container page-section">
+  <div class="verdict-card">
+    <div class="verdict-scores">
+      <div class="verdict-score-box <%= verdetto.vincitoreGenerale === 'A' ? 'is-winner' : '' %>">
+        <span class="verdict-name"><%= destA.nome %></span>
+        <strong class="verdict-num"><%= verdetto.mediaA.toFixed(2) %></strong>
+        <span class="verdict-scale">/ 10</span>
+      </div>
+      <div class="verdict-vs">VS</div>
+      <div class="verdict-score-box <%= verdetto.vincitoreGenerale === 'B' ? 'is-winner' : '' %>">
+        <span class="verdict-name"><%= destB.nome %></span>
+        <strong class="verdict-num"><%= verdetto.mediaB.toFixed(2) %></strong>
+        <span class="verdict-scale">/ 10</span>
+      </div>
+    </div>
+    <div class="verdict-body">
+      <span class="verdict-label">Verdetto sintetico</span>
+      <h2><%= verdetto.titoloVerdetto %></h2>
+      <p><%= verdetto.sintesi %></p>
+      <div class="export-actions no-print">
+        <button type="button" class="btn btn-secondary btn-sm" data-export-csv data-filename="confronto-<%= destA.slug %>-<%= destB.slug %>.csv">Esporta CSV</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="window.print()">Stampa / Salva PDF</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container page-section">
+  <div class="compare-visual-grid">
+    <div class="panel">
+      <h3>Profilo visivo sui 6 criteri</h3>
+      <p class="panel-sub">Confronto grafico dei punteggi su scala 1–10.</p>
+      <div class="radar-wrap">
+        <svg id="radar-chart" viewBox="0 0 360 320" class="radar-svg"
+          data-label-a="<%= destA.nome %>"
+          data-label-b="<%= destB.nome %>"
+          data-criteria='<%- JSON.stringify(verdetto.righeCriteri.map(r => ({ nome: r.nome, a: r.valoreA, b: r.valoreB }))) %>'
+          role="img" aria-label="Grafico radar di confronto tra <%= destA.nome %> e <%= destB.nome %>">
+        </svg>
+        <div class="radar-legend">
+          <span><i class="dot dot-a"></i> <%= destA.nome %></span>
+          <span><i class="dot dot-b"></i> <%= destB.nome %></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Raggiungibilità da <%= aeroportoSelezionato.nome %></h3>
+      <p class="panel-sub">Tempo stimato porta-a-porta (volo + transfer locale).</p>
+      <div class="travel-compare">
+        <div class="travel-box">
+          <div class="travel-head">
+            <strong><%= destA.nome %></strong>
+            <span class="badge <%= collegamentoA && collegamentoA.volo_diretto ? 'badge-ok' : 'badge-warn' %>">
+              <%= collegamentoA && collegamentoA.volo_diretto ? 'Volo diretto' : 'Con scalo / auto' %>
+            </span>
+          </div>
+          <% if (collegamentoA) { %>
+            <p class="travel-time"><%= Math.floor(collegamentoA.tempo_totale_min / 60) %>h <%= collegamentoA.tempo_totale_min % 60 %>m totali</p>
+            <p class="travel-note"><%= collegamentoA.note %> · Aeroporto: <%= destA.aeroporto_locale %></p>
+          <% } %>
+        </div>
+
+        <div class="travel-box">
+          <div class="travel-head">
+            <strong><%= destB.nome %></strong>
+            <span class="badge <%= collegamentoB && collegamentoB.volo_diretto ? 'badge-ok' : 'badge-warn' %>">
+              <%= collegamentoB && collegamentoB.volo_diretto ? 'Volo diretto' : 'Con scalo / auto' %>
+            </span>
+          </div>
+          <% if (collegamentoB) { %>
+            <p class="travel-time"><%= Math.floor(collegamentoB.tempo_totale_min / 60) %>h <%= collegamentoB.tempo_totale_min % 60 %>m totali</p>
+            <p class="travel-note"><%= collegamentoB.note %> · Aeroporto: <%= destB.aeroporto_locale %></p>
+          <% } %>
+        </div>
+      </div>
+
+      <div class="budget-compare">
+        <div>
+          <span>Budget medio stimato</span>
+          <strong><%= destA.nome %>: €<%= destA.budget_medio_giorno %>/gg</strong> ·
+          <strong><%= destB.nome %>: €<%= destB.budget_medio_giorno %>/gg</strong>
+        </div>
+        <p class="panel-sub">Stima per alloggio medio, pasti e spostamenti locali in alta stagione.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container page-section">
+  <div class="panel">
+    <h3>Tabella dettagliata dei criteri</h3>
+    <div class="table-scroll">
+      <table class="compare-table" id="compare-table">
+        <thead>
+          <tr>
+            <th>Criterio (peso)</th>
+            <th><%= destA.nome %></th>
+            <th><%= destB.nome %></th>
+            <th>Scarto</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% verdetto.righeCriteri.forEach((r) => { %>
+            <tr>
+              <td>
+                <strong><%= r.nome %></strong> <span class="weight-tag"><%= r.pesoPercentuale %>%</span>
+                <div class="crit-desc"><%= r.descrizione %></div>
+              </td>
+              <td class="num-cell <%= r.vincitore === 'A' ? 'cell-win' : '' %>">
+                <div class="bar-cell">
+                  <span class="num-val"><%= r.valoreA.toFixed(1) %></span>
+                  <span class="mini-bar"><i style="width: <%= r.valoreA * 10 %>%"></i></span>
+                </div>
+              </td>
+              <td class="num-cell <%= r.vincitore === 'B' ? 'cell-win' : '' %>">
+                <div class="bar-cell">
+                  <span class="num-val"><%= r.valoreB.toFixed(1) %></span>
+                  <span class="mini-bar mini-bar-b"><i style="width: <%= r.valoreB * 10 %>%"></i></span>
+                </div>
+              </td>
+              <td class="num-cell">
+                <% if (r.vincitore === 'pareggio') { %>
+                  <span class="delta-tie">Pari</span>
+                <% } else if (r.vincitore === 'A') { %>
+                  <span class="delta-a">+<%= Math.abs(r.diff).toFixed(1) %> <%= destA.nome %></span>
+                <% } else { %>
+                  <span class="delta-b">+<%= Math.abs(r.diff).toFixed(1) %> <%= destB.nome %></span>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+          <tr class="total-row">
+            <td><strong>Media ponderata finale</strong></td>
+            <td class="num-cell"><strong><%= verdetto.mediaA.toFixed(2) %></strong></td>
+            <td class="num-cell"><strong><%= verdetto.mediaB.toFixed(2) %></strong></td>
+            <td class="num-cell"><strong><%= verdetto.vincitoreGenerale === 'pareggio' ? 'Pareggio' : (verdetto.vincitoreGenerale === 'A' ? destA.nome : destB.nome) %></strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source-note">
+      Fonte: <%= verdetto.righeCriteri[0]?.fonte %> · Ultima revisione: <%= verdetto.righeCriteri[0]?.dataRevisione %> · <a href="/metodo">Leggi la metodologia</a>
+    </p>
+  </div>
+</section>
+
+<section class="container page-section">
+  <div class="two-col-grid">
+    <div class="panel">
+      <div class="panel-head-action">
+        <h3>Spiagge principali di <%= destA.nome %></h3>
+        <a href="/destinazioni/<%= destA.slug %>" class="btn btn-ghost btn-sm">Scheda completa</a>
+      </div>
+      <ul class="beach-list">
+        <% spiaggeA.forEach((s) => { %>
+          <li>
+            <strong><%= s.nome %></strong>
+            <span class="beach-meta"><%= s.tipo_fondale %> · Servizi: <%= s.servizi %></span>
+            <p><%= s.descrizione %></p>
+          </li>
+        <% }) %>
+      </ul>
+      <div class="affiliate-row no-print">
+        <a href="/click/<%= destA.slug %>/voli?contesto=confronto&da=<%= da %>" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Cerca voli per <%= destA.nome %></a>
+        <a href="/click/<%= destA.slug %>/alloggi?contesto=confronto" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Vedi alloggi</a>
+        <a href="/click/<%= destA.slug %>/escursioni?contesto=confronto" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">Escursioni</a>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head-action">
+        <h3>Spiagge principali di <%= destB.nome %></h3>
+        <a href="/destinazioni/<%= destB.slug %>" class="btn btn-ghost btn-sm">Scheda completa</a>
+      </div>
+      <ul class="beach-list">
+        <% spiaggeB.forEach((s) => { %>
+          <li>
+            <strong><%= s.nome %></strong>
+            <span class="beach-meta"><%= s.tipo_fondale %> · Servizi: <%= s.servizi %></span>
+            <p><%= s.descrizione %></p>
+          </li>
+        <% }) %>
+      </ul>
+      <div class="affiliate-row no-print">
+        <a href="/click/<%= destB.slug %>/voli?contesto=confronto&da=<%= da %>" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Cerca voli per <%= destB.nome %></a>
+        <a href="/click/<%= destB.slug %>/alloggi?contesto=confronto" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Vedi alloggi</a>
+        <a href="/click/<%= destB.slug %>/escursioni?contesto=confronto" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">Escursioni</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/newsletter-box') %>
+<%- include('partials/footer') %>

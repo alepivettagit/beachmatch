@@ -1,0 +1,26 @@
+<section id="newsletter" class="newsletter-band">
+  <div class="container newsletter-card">
+    <div class="newsletter-copy">
+      <h2>Confronti stagionali e nuove mete via email</h2>
+      <p>Una mail al mese prima dell’estate con le coppie di destinazioni più convenienti dal tuo aeroporto. Niente spam.</p>
+    </div>
+    <form action="/newsletter" method="POST" class="newsletter-form" data-newsletter-form>
+      <div class="newsletter-fields">
+        <label class="sr-only" for="newsletter-email">Indirizzo email</label>
+        <input id="newsletter-email" name="email" type="email" required placeholder="nome@esempio.it" autocomplete="email">
+        <button type="submit" class="btn btn-primary">Iscriviti</button>
+      </div>
+      <label class="consent-check">
+        <input type="checkbox" name="consenso" required>
+        <span>Accetto l’<a href="/privacy">informativa privacy</a> e il trattamento dell’email per la newsletter.</span>
+      </label>
+      <div class="newsletter-feedback" role="status" aria-live="polite">
+        <% if (newsletterStatus === 'ok') { %>
+          <p class="feedback-ok">Iscrizione confermata! Riceverai i prossimi confronti stagionali.</p>
+        <% } else if (newsletterStatus === 'err') { %>
+          <p class="feedback-err"><%= newsletterMsg || 'Controlla email e consenso prima di inviare.' %></p>
+        <% } %>
+      </div>
+    </form>
+  </div>
+</section>
